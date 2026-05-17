@@ -1,0 +1,24 @@
+{
+  "name": "Villix – Szerelvény felmérő",
+  "short_name": "Villix",
+  "description": "Elektromos szerelvények szobánkénti felmérése",
+  "start_url": "./elektromos_szerelvenyek.html",
+  "display": "standalone",
+  "background_color": "#334155",
+  "theme_color": "#334155",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
