@@ -263,7 +263,7 @@ const SECTIONS = [
     {id:'d2', name:'Dupla', desc:'Két szerelvény egy szerelvénydobozba'},
     {id:'d3', name:'Vízmentes szimpla', desc:'Fürdőszoba, konyha, kültér védett helyen'},
     {id:'d4', name:'Lengő dugalj', desc:'Hosszabbító, ideiglenes csatlakozás'},
-    {id:'d5', name:'Fix bekötés', desc:'Sütő, klíma, főzőlap'},
+    {id:'d5', name:'Kábel kivezető', desc:'Sütő, klíma, főzőlap'},
   ]},
   { title: 'Keretek', key: 'f', items: [
     {id:'f1', name:'Egyes keret', desc:''},
@@ -388,6 +388,21 @@ function addRoom(){rooms.push(makeRoom('Szoba '+nextNum++));cur=rooms.length-1;r
 function delRoom(e,i){e.stopPropagation();if(rooms.length===1)return;rooms.splice(i,1);if(cur>=rooms.length)cur=rooms.length-1;renderTabs();renderContent();}
 function resetRoom(){ALL_FIXED_IDS.forEach(id=>rooms[cur].counts[id]=0);SECTIONS.forEach(s=>{rooms[cur].customs[s.key]=[];});renderContent();}
 
+
+function sanitizePdf(str) {
+  if (!str) return '';
+  return str
+    .replace(/ő/g, 'o').replace(/Ő/g, 'O')
+    .replace(/ű/g, 'u').replace(/Ű/g, 'U')
+    .replace(/á/g, 'a').replace(/Á/g, 'A')
+    .replace(/é/g, 'e').replace(/É/g, 'E')
+    .replace(/í/g, 'i').replace(/Í/g, 'I')
+    .replace(/ó/g, 'o').replace(/Ó/g, 'O')
+    .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+    .replace(/ú/g, 'u').replace(/Ú/g, 'U')
+    .replace(/ü/g, 'u').replace(/Ü/g, 'U');
+}
+
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
@@ -471,32 +486,32 @@ function exportPdf(){
     // Csak az aktuális szoba
     const room=rooms[cur];
     doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
-    doc.text(room.name,14,18);doc.setTextColor(0,0,0);
+    doc.text(sanitizePdf(room.name),14,18);doc.setTextColor(0,0,0);
     let y=26;
     SECTIONS.forEach(sec=>{
       doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
-      doc.text(sec.title.toUpperCase(),14,y);y+=2;
+      doc.text(sanitizePdf(sec.title).toUpperCase(),14,y);y+=2;
       const rows=[];
-      sec.items.forEach(it=>rows.push([it.name,String(room.counts[it.id]||0)]));
-      room.customs[sec.key].forEach(ci=>rows.push([ci.name||'Egyéb',String(ci.count)]));
-      doc.autoTable({startY:y,head:[['Típus','Db']],body:rows,styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},margin:{left:14,right:14},theme:'grid'});
+      sec.items.forEach(it=>rows.push([sanitizePdf(it.name),String(room.counts[it.id]||0)]));
+      room.customs[sec.key].forEach(ci=>rows.push([sanitizePdf(ci.name||'Egyeb'),String(ci.count)]));
+      doc.autoTable({startY:y,head:[['Tipus','Db']],body:rows,styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},margin:{left:14,right:14},theme:'grid'});
       y=doc.lastAutoTable.finalY+6;
     });
     doc.save(room.name.toLowerCase().replace(/ /g,'_')+'.pdf');
   } else {
     // Csak az összesítő
     doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
-    doc.text('Összesítő',14,18);doc.setTextColor(0,0,0);
+    doc.text('Osszesito',14,18);doc.setTextColor(0,0,0);
     let y=26;
     SECTIONS.forEach(sec=>{
       doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
-      doc.text(sec.title.toUpperCase(),14,y);y+=2;
+      doc.text(sanitizePdf(sec.title).toUpperCase(),14,y);y+=2;
       const allLabels=[];
       rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
-      const head=[['Típus',...rooms.map(r=>r.name),'Össz.']];
+      const head=[['Tipus',...rooms.map(r=>sanitizePdf(r.name)),'Ossz.']];
       const body=[];
-      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);body.push([it.name,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
-      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});body.push([label,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);body.push([sanitizePdf(it.name),...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});body.push([sanitizePdf(label),...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
       const colW=(pageW-28)/(rooms.length+2);
       doc.autoTable({startY:y,head,body,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{0:{cellWidth:colW*2},...Object.fromEntries(rooms.map((_,i)=>[[i+1],{halign:'center',cellWidth:colW}])),[rooms.length+1]:{halign:'center',cellWidth:colW,fontStyle:'bold'}},margin:{left:14,right:14},theme:'grid'});
       y=doc.lastAutoTable.finalY+6;
