@@ -391,8 +391,35 @@ function resetRoom(){ALL_FIXED_IDS.forEach(id=>rooms[cur].counts[id]=0);SECTIONS
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+    // Ellenőrizzük hogy a script már betöltött-e (window objektumon)
+    if (src.includes('xlsx') && window.XLSX) { resolve(); return; }
+    if (src.includes('jspdf') && !src.includes('autotable') && window.jspdf) { resolve(); return; }
+    if (src.includes('autotable') && window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.prototype.autoTable) { resolve(); return; }
     const s = document.createElement('script');
-    s.src = src; s.onload = resolve; s.onerror = reject;
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => {
+      // Ha CDN nem elérhető, próbáljuk cache-ből
+      if ('caches' in window) {
+        caches.match(src).then(cached => {
+          if (cached) {
+            cached.text().then(code => {
+              const blob = new Blob([code], {type: 'application/javascript'});
+              const blobUrl = URL.createObjectURL(blob);
+              const s2 = document.createElement('script');
+              s2.src = blobUrl;
+              s2.onload = resolve;
+              s2.onerror = reject;
+              document.head.appendChild(s2);
+            });
+          } else {
+            reject(new Error('Nincs cache és nincs internet: ' + src));
+          }
+        });
+      } else {
+        reject(new Error('Offline és nincs cache támogatás'));
+      }
+    };
     document.head.appendChild(s);
   });
 }
@@ -400,7 +427,9 @@ function loadScript(src) {
 function exportXlsx(){
   loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(()=>{
   const wb=XLSX.utils.book_new();
-  rooms.forEach(room=>{
+  if(cur < rooms.length){
+    // Csak az aktuális szoba
+    const room=rooms[cur];
     const wsData=[['Típus','Darabszám']];
     SECTIONS.forEach(sec=>{
       wsData.push([sec.title,'']);
@@ -410,20 +439,23 @@ function exportXlsx(){
     const ws=XLSX.utils.aoa_to_sheet(wsData);
     ws['!cols']=[{wch:36},{wch:12}];
     XLSX.utils.book_append_sheet(wb,ws,room.name);
-  });
-  const sumData=[['Típus',...rooms.map(r=>r.name),'Összesen']];
-  SECTIONS.forEach(sec=>{
-    sumData.push([sec.title,...rooms.map(()=>''),'']);
-    sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);sumData.push([it.name,...vals,vals.reduce((a,b)=>a+b,0)]);});
-    const allLabels=[];
-    rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
-    allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});sumData.push([label,...vals,vals.reduce((a,b)=>a+b,0)]);});
-  });
-  const wsSum=XLSX.utils.aoa_to_sheet(sumData);
-  wsSum['!cols']=[{wch:36},...rooms.map(()=>({wch:12})),{wch:12}];
-  XLSX.utils.book_append_sheet(wb,wsSum,'Összesítő');
-  XLSX.writeFile(wb,'elektromos_szerelvenyek.xlsx');
-  }).catch(()=>alert('Hálózati hiba: az Excel export internetet igényel.'));
+    XLSX.writeFile(wb,room.name.toLowerCase().replace(/ /g,'_')+'.xlsx');
+  } else {
+    // Csak az összesítő
+    const sumData=[['Típus',...rooms.map(r=>r.name),'Összesen']];
+    SECTIONS.forEach(sec=>{
+      sumData.push([sec.title,...rooms.map(()=>''),'']);
+      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);sumData.push([it.name,...vals,vals.reduce((a,b)=>a+b,0)]);});
+      const allLabels=[];
+      rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
+      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});sumData.push([label,...vals,vals.reduce((a,b)=>a+b,0)]);});
+    });
+    const wsSum=XLSX.utils.aoa_to_sheet(sumData);
+    wsSum['!cols']=[{wch:36},...rooms.map(()=>({wch:12})),{wch:12}];
+    XLSX.utils.book_append_sheet(wb,wsSum,'Összesítő');
+    XLSX.writeFile(wb,'villix_osszesite.xlsx');
+  }
+  }).catch(()=>alert('Export hiba: nyisd meg az alkalmazást egyszer online módban, hogy a szükséges fájlok letöltődjenek.'));
 }
 
 function exportPdf(){
@@ -435,8 +467,9 @@ function exportPdf(){
   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const pageW=doc.internal.pageSize.getWidth();
 
-  rooms.forEach((room,idx)=>{
-    if(idx>0)doc.addPage();
+  if(cur < rooms.length){
+    // Csak az aktuális szoba
+    const room=rooms[cur];
     doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
     doc.text(room.name,14,18);doc.setTextColor(0,0,0);
     let y=26;
@@ -449,27 +482,28 @@ function exportPdf(){
       doc.autoTable({startY:y,head:[['Típus','Db']],body:rows,styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},margin:{left:14,right:14},theme:'grid'});
       y=doc.lastAutoTable.finalY+6;
     });
-  });
-
-  doc.addPage();
-  doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
-  doc.text('Összesítő',14,18);doc.setTextColor(0,0,0);
-  let y=26;
-  SECTIONS.forEach(sec=>{
-    doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
-    doc.text(sec.title.toUpperCase(),14,y);y+=2;
-    const allLabels=[];
-    rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
-    const head=[['Típus',...rooms.map(r=>r.name),'Össz.']];
-    const body=[];
-    sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);body.push([it.name,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
-    allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});body.push([label,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
-    const colW=(pageW-28)/(rooms.length+2);
-    doc.autoTable({startY:y,head,body,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{0:{cellWidth:colW*2},...Object.fromEntries(rooms.map((_,i)=>[[i+1],{halign:'center',cellWidth:colW}])),[rooms.length+1]:{halign:'center',cellWidth:colW,fontStyle:'bold'}},margin:{left:14,right:14},theme:'grid'});
-    y=doc.lastAutoTable.finalY+6;
-  });
-  doc.save('elektromos_szerelvenyek.pdf');
-  }).catch(()=>alert('Hálózati hiba: a PDF export internetet igényel.'));
+    doc.save(room.name.toLowerCase().replace(/ /g,'_')+'.pdf');
+  } else {
+    // Csak az összesítő
+    doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
+    doc.text('Összesítő',14,18);doc.setTextColor(0,0,0);
+    let y=26;
+    SECTIONS.forEach(sec=>{
+      doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
+      doc.text(sec.title.toUpperCase(),14,y);y+=2;
+      const allLabels=[];
+      rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
+      const head=[['Típus',...rooms.map(r=>r.name),'Össz.']];
+      const body=[];
+      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);body.push([it.name,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});body.push([label,...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      const colW=(pageW-28)/(rooms.length+2);
+      doc.autoTable({startY:y,head,body,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{0:{cellWidth:colW*2},...Object.fromEntries(rooms.map((_,i)=>[[i+1],{halign:'center',cellWidth:colW}])),[rooms.length+1]:{halign:'center',cellWidth:colW,fontStyle:'bold'}},margin:{left:14,right:14},theme:'grid'});
+      y=doc.lastAutoTable.finalY+6;
+    });
+    doc.save('villix_osszesite.pdf');
+  }
+  }).catch(()=>alert('Export hiba: nyisd meg az alkalmazást egyszer online módban, hogy a szükséges fájlok letöltődjenek.'));
 }
 
 document.addEventListener('DOMContentLoaded', function() { renderTabs(); renderContent(); });
