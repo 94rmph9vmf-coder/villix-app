@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Villix – Elektromos szerelvények</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Villix">
+<meta name="theme-color" content="#334155">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1d7ce2;
+    --blue-dark: #2b4761;
+    --blue-darker: #334155;
+    --blue-light: #e3eefb;
+    --blue-mid: #aacdf0;
+    --gold: #facc15;
+    --gold-dark: #f4c430;
+    --text: #2b4761;
+    --text-secondary: #4a6080;
+    --text-muted: #8aa0b8;
+    --border: #dce8f5;
+    --border-strong: #b8cfe8;
+    --bg: #f0f5fb;
+    --bg-card: #ffffff;
+    --bg-hover: #e3eefb;
+    --green: #27500A;
+    --green-light: #eaf3de;
+    --green-border: #639922;
+    --pink: #72243E;
+    --pink-light: #fbeaf0;
+    --pink-border: #D4537E;
+    --yellow-light: #fffdf0;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header { background: var(--blue-darker); color: white; padding: 14px 32px; display: flex; align-items: center; gap: 16px; border-bottom: 3px solid var(--gold); }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
+  header span { font-size: 13px; opacity: 0.6; margin-left: 4px; }
+  .header-divider { width: 1px; height: 32px; background: rgba(255,255,255,0.2); margin: 0 4px; }
+  .header-subtitle { font-size: 12px; color: var(--gold); font-weight: 500; letter-spacing: 0.05em; }
+
+  .main { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  .tabs-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; align-items: center; }
+  .tab { padding: 7px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); font-size: 13px; cursor: pointer; background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; gap: 6px; transition: all 0.15s; font-family: inherit; }
+  .tab.active { background: var(--blue-dark); color: white; border-color: var(--blue-dark); font-weight: 500; }
+  .tab:hover:not(.active) { background: var(--bg-hover); color: var(--text); }
+  .tab-del { font-size: 15px; opacity: 0.45; cursor: pointer; padding: 0 2px; line-height: 1; }
+  .tab-del:hover { opacity: 1; color: #e24b4a; }
+  .tab-add { padding: 7px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius); font-size: 13px; cursor: pointer; background: transparent; color: var(--text-muted); transition: all 0.15s; font-family: inherit; }
+  .tab-add:hover { background: var(--bg-hover); color: var(--text); border-style: solid; }
+  .tab-sum { padding: 7px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius); font-size: 13px; cursor: pointer; background: var(--bg-card); color: var(--text-secondary); font-family: inherit; }
+  .tab-sum.active { background: var(--green); color: white; border-color: var(--green); font-weight: 500; }
+  .tab-sum:hover:not(.active) { background: var(--green-light); color: var(--green); border-color: var(--green-border); }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 16px; }
+
+  .room-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .room-name-input { font-size: 20px; font-weight: 600; color: var(--text); background: transparent; border: none; border-bottom: 2px solid var(--border-strong); padding: 2px 6px; outline: none; min-width: 80px; max-width: 280px; font-family: inherit; }
+  .room-name-input:focus { border-bottom-color: var(--blue); }
+  .btn-reset { font-size: 12px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: transparent; color: var(--text-secondary); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .btn-reset:hover { background: #fbeaea; color: #a32d2d; border-color: #e24b4a; }
+  .export-row { display: flex; gap: 8px; margin-left: auto; }
+  .btn-export { font-size: 12px; padding: 5px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: transparent; color: var(--text-secondary); cursor: pointer; font-family: inherit; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+  .btn-export.xl:hover { background: var(--green-light); color: var(--green); border-color: var(--green-border); }
+  .btn-export.pdf:hover { background: var(--pink-light); color: var(--pink); border-color: var(--pink-border); }
+
+  .section-label { font-size: 11px; font-weight: 700; color: var(--blue-dark); letter-spacing: 0.08em; text-transform: uppercase; padding: 14px 0 8px; border-bottom: 2px solid var(--gold); margin-bottom: 4px; }
+
+  .item-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .item-row:last-of-type { border-bottom-color: transparent; }
+  .item-name { flex: 1; font-size: 14px; color: var(--text); font-weight: 500; }
+  .item-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 400; }
+
+  .counter { display: flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; flex-shrink: 0; }
+  .btn-cnt { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--bg); border: none; cursor: pointer; font-size: 18px; color: var(--text); user-select: none; transition: background 0.1s; font-family: inherit; }
+  .btn-cnt:hover { background: var(--blue-light); color: var(--blue); }
+  .btn-cnt:active { transform: scale(0.92); }
+  .cnt-val { width: 40px; text-align: center; font-size: 15px; font-weight: 600; background: var(--bg-card); color: var(--text); height: 34px; line-height: 34px; }
+  .cnt-val.nz { color: var(--blue); }
+
+  .custom-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); background: var(--yellow-light); border-radius: 4px; padding-left: 8px; margin: 2px 0; }
+  .custom-name-input { flex: 1; font-size: 14px; color: var(--text); background: transparent; border: none; border-bottom: 1px dashed var(--border-strong); padding: 2px 4px; outline: none; min-width: 0; font-family: inherit; }
+  .custom-name-input:focus { border-bottom-color: var(--blue); }
+  .custom-name-input::placeholder { color: var(--text-muted); font-style: italic; }
+  .btn-custom-del { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: none; background: none; cursor: pointer; color: var(--text-muted); font-size: 16px; flex-shrink: 0; border-radius: 4px; transition: all 0.1s; }
+  .btn-custom-del:hover { color: #e24b4a; background: #fbeaea; }
+  .btn-add-custom { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; padding: 6px; font-size: 12px; color: var(--text-muted); background: transparent; border: 1px dashed var(--border-strong); border-radius: var(--radius); cursor: pointer; transition: all 0.15s; width: 100%; font-family: inherit; }
+  .btn-add-custom:hover { background: var(--bg-hover); color: var(--text); border-style: solid; }
+
+  .sum-title { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  thead th { text-align: left; padding: 8px 10px; color: white; background: var(--blue-dark); font-weight: 600; font-size: 12px; white-space: nowrap; }
+  thead th.r { text-align: right; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tbody td.r { text-align: right; font-weight: 600; }
+  tbody td.z { color: var(--text-muted); font-weight: 400; }
+  tbody td.cl { font-style: italic; color: var(--text-secondary); }
+  tbody td.total-col { border-left: 2px solid var(--gold); background: #fffdf0; font-weight: 700; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg-hover); }
+
+  @media (max-width: 600px) {
+    .main { padding: 16px 12px 40px; }
+    header { padding: 14px 16px; }
+    .card { padding: 16px; }
+    .room-header { gap: 8px; }
+    .export-row { margin-left: 0; }
+  }
+
+  @media print {
+    header { background: var(--blue) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tabs-row, .btn-reset, .export-row, .btn-add-custom, .btn-custom-del { display: none !important; }
+    .card { break-inside: avoid; }
+  }
+
+  .help-btn { position: fixed; bottom: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); color: white; border: none; font-size: 22px; cursor: pointer; box-shadow: 0 2px 12px rgba(29,124,226,0.35); z-index: 100; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-family: inherit; }
+  .help-btn:hover { background: var(--blue-dark); transform: scale(1.08); }
+  .help-overlay { display: none; position: fixed; inset: 0; background: rgba(43,71,97,0.45); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .help-overlay.open { display: flex; }
+  .help-modal { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(43,71,97,0.18); }
+  .help-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 2px solid var(--gold); }
+  .help-header h2 { font-size: 17px; font-weight: 700; color: var(--blue-darker); }
+  .help-close { width: 32px; height: 32px; border: none; background: var(--bg); border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .help-close:hover { background: #fbeaea; color: #a32d2d; }
+  .help-body { padding: 20px 24px 28px; }
+  .help-section { margin-bottom: 22px; }
+  .help-section:last-child { margin-bottom: 0; }
+  .help-section h3 { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .help-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .help-row:last-child { margin-bottom: 0; }
+  .help-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .help-icon.gold { background: #fffbea; }
+  .help-icon.green { background: var(--green-light); }
+  .help-icon.red { background: #fbeaea; }
+  .help-text strong { font-size: 13px; font-weight: 600; color: var(--text); display: block; margin-bottom: 2px; }
+  .help-text span { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .help-tip { background: var(--bg); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  .help-tip strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; gap: 10px; }
+    header svg { height: 34px; }
+    .header-subtitle { font-size: 11px; }
+    .main { padding: 14px 12px 100px; }
+
+    .tabs-row { gap: 5px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs-row::-webkit-scrollbar { display: none; }
+    .tab, .tab-add, .tab-sum { white-space: nowrap; flex-shrink: 0; font-size: 13px; padding: 8px 14px; }
+
+    .card { padding: 16px 14px; border-radius: 12px; }
+
+    .room-header { gap: 8px; }
+    .room-name-input { font-size: 18px; max-width: 180px; }
+    .btn-reset { padding: 7px 12px; font-size: 12px; }
+    .export-row { width: 100%; justify-content: flex-end; margin-top: 2px; }
+    .btn-export { padding: 7px 14px; font-size: 12px; }
+
+    .section-label { font-size: 11px; padding: 12px 0 7px; }
+
+    .item-row { padding: 10px 0; gap: 10px; }
+    .item-name { font-size: 14px; }
+    .item-desc { font-size: 11px; }
+
+    .btn-cnt { width: 44px; height: 44px; font-size: 20px; }
+    .cnt-val { width: 44px; height: 44px; line-height: 44px; font-size: 16px; }
+    .counter { border-radius: 10px; }
+
+    .custom-row { padding: 8px 6px; gap: 6px; }
+    .custom-name-input { font-size: 14px; padding: 4px; }
+    .btn-custom-del { width: 32px; height: 32px; font-size: 18px; }
+    .btn-add-custom { padding: 10px; font-size: 13px; margin-top: 6px; }
+
+    .sum-title { font-size: 17px; }
+    table { font-size: 12px; }
+    thead th { padding: 7px 6px; font-size: 11px; }
+    tbody td { padding: 7px 6px; }
+
+    .help-btn { width: 54px; height: 54px; font-size: 24px; bottom: 20px; right: 16px; }
+    .help-modal { max-height: 90vh; border-radius: 16px 16px 0 0; }
+    .help-overlay { align-items: flex-end; padding: 0; }
+    .help-header { padding: 16px 20px 14px; }
+    .help-body { padding: 16px 20px 32px; }
+    .help-section h3 { font-size: 11px; }
+    .help-text strong { font-size: 13px; }
+    .help-text span { font-size: 12px; }
+  }
+
+  @media (max-width: 600px) {
+    .room-header { flex-wrap: wrap; }
+    .export-row { order: 3; }
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  .btn-cnt, .tab, .tab-add, .tab-sum, .btn-reset, .btn-export, .btn-add-custom, .btn-custom-del, .help-btn, .help-close {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="20 44 100 50" xmlns="http://www.w3.org/2000/svg" height="44" style="display:block"><g
+       id="text1"
+       style="opacity:0.997549"
+       transform="scale(1.0401073,0.96143927)"><path
+         style="font-weight:bold;font-size:33.3647px;line-height:20%;font-family:Montserrat;-inkscape-font-specification:'Montserrat Bold';baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 54.779297,48.900391 c -0.975835,0 -1.784314,0.285316 -2.404297,0.859375 -0.618611,0.572787 -0.931641,1.295257 -0.931641,2.142578 0,0.84732 0.31303,1.56979 0.931641,2.142578 0.619983,0.574058 1.428462,0.861328 2.404297,0.861328 0.997637,0 1.80566,-0.287669 2.404297,-0.863281 0.61856,-0.595651 0.93164,-1.349676 0.93164,-2.240235 0,-0.846317 -0.314335,-1.547631 -0.933593,-2.076172 -0.620267,-0.551348 -1.427285,-0.826171 -2.402344,-0.826171 z m 30.128906,0 c -0.975834,0 -1.784313,0.285316 -2.404297,0.859375 -0.61861,0.572787 -0.933593,1.295257 -0.933594,2.142578 0,0.84732 0.314984,1.56979 0.933594,2.142578 0.619984,0.574058 1.428463,0.861328 2.404297,0.861328 0.997638,0 1.80566,-0.287669 2.404297,-0.863281 0.61856,-0.595651 0.931641,-1.349676 0.931641,-2.240235 0,-0.84675 -0.31566,-1.547537 -0.935547,-2.076172 -0.620267,-0.551348 -1.425332,-0.826171 -2.400391,-0.826171 z m -30.128906,0.199218 c 0.93785,0 1.688668,0.259068 2.269531,0.775391 v 0.002 c 0.580414,0.494427 0.867188,1.12711 0.867188,1.925781 0,0.844405 -0.288525,1.53471 -0.871094,2.095703 -0.558006,0.536544 -1.305867,0.806641 -2.265625,0.806641 -0.937075,0 -1.686432,-0.268543 -2.267578,-0.806641 -0.582519,-0.539369 -0.869141,-1.197422 -0.869141,-1.996093 0,-0.798672 0.286622,-1.454772 0.869141,-1.994141 0.581146,-0.538098 1.330503,-0.808594 2.267578,-0.808594 z m 30.128906,0 c 0.93785,0 1.686715,0.259068 2.267578,0.775391 l 0.002,0.002 c 0.580414,0.494427 0.865235,1.12711 0.865235,1.925781 0,0.844405 -0.286571,1.53471 -0.869141,2.095703 -0.558006,0.536544 -1.305866,0.806641 -2.265625,0.806641 -0.937075,0 -1.686432,-0.268543 -2.267578,-0.806641 -0.582519,-0.539369 -0.869141,-1.197422 -0.869141,-1.996093 0,-0.798672 0.286622,-1.454772 0.869141,-1.994141 0.581146,-0.538098 1.330503,-0.808594 2.267578,-0.808594 z m -22.789062,1.300782 v 24.957031 h 5.404296 V 50.400391 Z m 10.042968,0 v 24.957031 h 5.404297 V 50.400391 Z m -9.84375,0.201171 h 5.00586 v 24.556641 h -5.00586 z m 10.042969,0 h 5.005859 v 24.556641 h -5.005859 z m -48.435547,1.201172 10.16211,23.554688 h 5.46875 L 49.753906,51.802734 H 44.164062 L 37.019531,68.330078 29.982422,51.802734 Z m 0.304688,0.199219 h 5.61914 l 7.060547,16.580078 -1.77539,4.107422 H 38.875 l -1.748047,-4.105469 7.167969,-16.582031 h 5.154297 l -10.023438,23.15625 h -5.205078 z m 27.845703,5.205078 v 18.150391 h 5.404297 V 57.207031 Z m 30.128906,0 v 18.150391 h 5.404297 V 57.207031 Z m 7.908203,0 6.746094,8.996094 -6.982422,9.154297 h 5.923828 l 4.025391,-5.427735 3.880858,5.427735 h 6.1582 l -7.01953,-9.271485 6.75391,-8.878906 h -5.79102 l -3.847653,5.173828 -3.759765,-5.173828 z m -37.835937,0.201172 h 5.003906 v 17.75 h -5.003906 z m 30.126953,0 h 5.005859 v 17.75 h -5.005859 z m 8.109375,0 h 5.585937 l 3.736328,5.140625 -1.21875,1.638672 2.597653,-0.08008 -1.13086,-1.556641 3.82422,-5.142578 h 5.28711 l -6.47461,8.511719 -1.16406,-1.53711 v 3.398438 l 1.16211,-1.529297 6.74414,8.90625 h -5.65234 l -3.859378,-5.396484 1.052738,-1.419922 -2.56641,-0.355469 1.267578,1.771484 -4.003906,5.400391 H 90.28125 l 6.703125,-8.789062 1.125,1.501953 0.121094,-3.466797 -1.246094,1.632812 z m 9.445312,5.310547 0.871096,1.201172 -1.806643,0.05469 z m 1.796876,2.261719 0.83789,1.105468 -0.83789,1.101563 z m -3.748048,0.04492 -0.07813,2.271484 -0.820312,-1.09375 z m 0.861329,3.222656 1.773439,0.246094 -0.814455,1.097656 z m -61.851563,0.58789 1.554688,3.652344 h -3.132813 z"
+         id="path9" /><path
+         style="font-weight:bold;font-size:33.3647px;line-height:20%;font-family:Montserrat;-inkscape-font-specification:'Montserrat Bold';baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 34.15332,75.257957 24.07718,51.902667 h 5.838823 l 8.808281,20.686114 h -3.436565 l 8.94174,-20.686114 h 5.371717 l -10.109504,23.35529 z m 18.023108,0 V 57.307749 h 5.204894 v 17.950208 z m 2.602447,-20.452561 q -1.434682,0 -2.335529,-0.834117 -0.900847,-0.834118 -0.900847,-2.068612 0,-1.234494 0.900847,-2.068611 0.900847,-0.834118 2.335529,-0.834118 1.434682,0 2.335529,0.800753 0.900847,0.767388 0.900847,2.001882 0,1.301223 -0.900847,2.168706 -0.867482,0.834117 -2.335529,0.834117 z m 7.440349,20.452561 V 50.50135 h 5.204893 v 24.756607 z m 10.042793,0 V 50.50135 h 5.204893 v 24.756607 z m 10.042793,0 V 57.307749 h 5.204893 v 17.950208 z m 2.602447,-20.452561 q -1.434682,0 -2.335529,-0.834117 -0.900847,-0.834118 -0.900847,-2.068612 0,-1.234494 0.900847,-2.068611 0.900847,-0.834118 2.335529,-0.834118 1.434682,0 2.335529,0.800753 0.900847,0.767388 0.900847,2.001882 0,1.301223 -0.900847,2.168706 -0.867482,0.834117 -2.335529,0.834117 z M 90.078808,75.257957 98.1197,64.714712 98.019606,67.584076 90.31236,57.307749 h 5.838823 l 4.871247,6.706304 -2.202071,0.06673 5.038071,-6.773034 h 5.53854 l -7.74061,10.176233 v -2.802635 l 8.00753,10.57661 h -5.90556 l -5.104794,-7.140045 2.168704,0.300282 -5.071433,6.839763 z"
+         id="path10" /></g><g
+       id="path79-6"
+       style="opacity:1"><path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#f4c430;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 24.638672,74.259766 v 1.480468 h 90.722658 v -1.480468 z"
+         id="path11" /><path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#371e80;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 115.36177,74.999998 H 24.638223"
+         id="path12" /></g><g
+       id="path170"
+       style="opacity:1"><path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#facc15;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 56.957031,46.958984 c -1.946106,0 -3.541015,1.302716 -3.541015,2.931641 0,1.628925 1.594909,2.931641 3.541015,2.931641 1.946106,0 3.542969,-1.302716 3.542969,-2.931641 0,-1.628925 -1.596863,-2.931641 -3.542969,-2.931641 z m 0,0.189453 c 1.861601,0 3.353516,1.238082 3.353516,2.742188 0,1.504106 -1.491915,2.740234 -3.353516,2.740234 -1.8616,0 -3.351562,-1.236128 -3.351562,-2.740234 0,-1.504106 1.489962,-2.742188 3.351562,-2.742188 z"
+         id="path13" /><path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#f4c430;paint-order:stroke fill markers;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 60.404758,49.890228 a 3.4472313,2.836427 0 0 1 -3.447231,2.836427 3.4472313,2.836427 0 0 1 -3.447231,-2.836427 3.4472313,2.836427 0 0 1 3.447231,-2.836427 3.4472313,2.836427 0 0 1 3.447231,2.836427 z"
+         id="path14" /></g></svg>
+  <div class="header-divider"></div>
+  <div>
+    <div class="header-subtitle">SZERELVÉNY FELMÉRŐ</div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="tabs-row" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const SECTIONS = [
+  { title: 'Kapcsolók', key: 'k', items: [
+    {id:'k1', name:'Egysarkú kapcsoló (101)', desc:'Egy lámpa egy helyről'},
+    {id:'k2', name:'Kétsarkú kapcsoló (102)', desc:'Fázis és nulla egyidejű kapcsolása'},
+    {id:'k4', name:'Csillárkapcsoló (104)', desc:'Két fogyasztó külön kapcsolása'},
+    {id:'k5', name:'Váltókapcsoló (105)', desc:'Egy lámpa két helyről'},
+    {id:'k6', name:'Keresztkapcsoló (106)', desc:'Egy lámpa három vagy több helyről'},
+    {id:'k66', name:'Kettős váltókapcsoló (106+6)', desc:'Két lámpa két helyről'},
+    {id:'k8', name:'Nyomókapcsoló (108)', desc:'Csengő, impulzusrelé működtetése'},
+  ]},
+  { title: 'Dugaljak', key: 'd', items: [
+    {id:'d1', name:'Szimpla', desc:'Beltéri, száraz helyiség'},
+    {id:'d2', name:'Dupla', desc:'Két szerelvény egy szerelvénydobozba'},
+    {id:'d3', name:'Vízmentes szimpla', desc:'Fürdőszoba, konyha, kültér védett helyen'},
+    {id:'d4', name:'Lengő dugalj', desc:'Hosszabbító, ideiglenes csatlakozás'},
+    {id:'d5', name:'Kábel kivezető', desc:'Sütő, klíma, főzőlap'},
+  ]},
+  { title: 'Keretek', key: 'f', items: [
+    {id:'f1', name:'Egyes keret', desc:''},
+    {id:'f2', name:'Kettes keret', desc:''},
+    {id:'f3', name:'Hármas keret', desc:''},
+    {id:'f4', name:'Négyes keret', desc:''},
+    {id:'f5', name:'Ötös keret', desc:''},
+  ]}
+];
+
+const ALL_FIXED_IDS = SECTIONS.flatMap(s => s.items.map(i => i.id));
+let uidC = 0;
+function uid() { return 'c'+(++uidC); }
+
+function makeRoom(name) {
+  const counts = Object.fromEntries(ALL_FIXED_IDS.map(id=>[id,0]));
+  const customs = {};
+  SECTIONS.forEach(s => { customs[s.key] = []; });
+  return { name, counts, customs };
+}
+
+let rooms = ['Szoba 1','Szoba 2','Szoba 3','Szoba 4','Szoba 5','Szoba 6'].map(makeRoom);
+let cur = 0, nextNum = 7;
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML =
+    rooms.map((r,i)=>`
+      <button class="tab${cur===i?' active':''}" onclick="switchRoom(${i})">
+        ${r.name}<span class="tab-del" onclick="delRoom(event,${i})">×</span>
+      </button>`).join('') +
+    `<button class="tab-add" onclick="addRoom()">+ Szoba</button>
+     <button class="tab-sum${cur===rooms.length?' active':''}" onclick="switchRoom(${rooms.length})">&#9776; Összesítő</button>`;
+}
+
+function exportBtns() {
+  return `<div class="export-row">
+    <button class="btn-export xl" onclick="exportXlsx()">&#8595; Excel</button>
+    <button class="btn-export pdf" onclick="exportPdf()">&#8595; PDF</button>
+  </div>`;
+}
+
+function renderContent() {
+  const el = document.getElementById('content');
+  if (cur < rooms.length) {
+    const room = rooms[cur];
+    el.innerHTML = `<div class="card">
+      <div class="room-header">
+        <input class="room-name-input" id="rname" value="${room.name}" oninput="renameRoom(this.value)" placeholder="Szoba neve" />
+        <button class="btn-reset" onclick="resetRoom()">Törlés</button>
+        ${exportBtns()}
+      </div>
+      ${SECTIONS.map(sec=>`
+        <div class="section-label">${sec.title}</div>
+        ${sec.items.map(it=>`
+          <div class="item-row">
+            <div><div class="item-name">${it.name}</div>${it.desc?`<div class="item-desc">${it.desc}</div>`:''}</div>
+            <div class="counter">
+              <button class="btn-cnt" onclick="change('${it.id}',-1)">−</button>
+              <div class="cnt-val${room.counts[it.id]>0?' nz':''}" id="v_${it.id}">${room.counts[it.id]}</div>
+              <button class="btn-cnt" onclick="change('${it.id}',1)">+</button>
+            </div>
+          </div>`).join('')}
+        ${room.customs[sec.key].map(ci=>`
+          <div class="custom-row" id="crow_${ci.id}">
+            <button class="btn-custom-del" onclick="delCustom('${sec.key}','${ci.id}')">×</button>
+            <input class="custom-name-input" value="${ci.name}" placeholder="Elnevezés..." oninput="renameCustom('${sec.key}','${ci.id}',this.value)" />
+            <div class="counter">
+              <button class="btn-cnt" onclick="changeCustom('${sec.key}','${ci.id}',-1)">−</button>
+              <div class="cnt-val${ci.count>0?' nz':''}" id="cv_${ci.id}">${ci.count}</div>
+              <button class="btn-cnt" onclick="changeCustom('${sec.key}','${ci.id}',1)">+</button>
+            </div>
+          </div>`).join('')}
+        <button class="btn-add-custom" onclick="addCustomAndRender('${sec.key}')">+ Egyéb hozzáadása</button>
+      `).join('')}
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="card">
+      <div class="sum-title">Összesítő ${exportBtns()}</div>
+      ${SECTIONS.map(sec=>{
+        const allLabels=[];
+        rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
+        const fixedRows=sec.items.map(it=>{
+          const vals=rooms.map(r=>r.counts[it.id]||0);
+          const tot=vals.reduce((a,b)=>a+b,0);
+          return `<tr><td>${it.name}</td>${vals.map(v=>`<td class="r${v===0?' z':''}">${v||'–'}</td>`).join('')}<td class="r total-col${tot===0?' z':''}">${tot||'–'}</td></tr>`;
+        }).join('');
+        const customRows=allLabels.map(label=>{
+          const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});
+          const tot=vals.reduce((a,b)=>a+b,0);
+          return `<tr><td class="cl">${label}</td>${vals.map(v=>`<td class="r${v===0?' z':''}">${v||'–'}</td>`).join('')}<td class="r total-col${tot===0?' z':''}">${tot||'–'}</td></tr>`;
+        }).join('');
+        return `<div class="section-label">${sec.title}</div>
+          <table><thead><tr><th>Típus</th>${rooms.map(r=>`<th class="r">${r.name}</th>`).join('')}<th class="r">Össz.</th></tr></thead>
+          <tbody>${fixedRows}${customRows}</tbody></table>`;
+      }).join('')}
+    </div>`;
+  }
+}
+
+function change(id,delta){
+  rooms[cur].counts[id]=Math.max(0,(rooms[cur].counts[id]||0)+delta);
+  const el=document.getElementById('v_'+id);
+  if(el){el.textContent=rooms[cur].counts[id];el.className='cnt-val'+(rooms[cur].counts[id]>0?' nz':'');}
+}
+function changeCustom(skey,cid,delta){
+  const ci=rooms[cur].customs[skey].find(x=>x.id===cid);
+  if(!ci)return;
+  ci.count=Math.max(0,ci.count+delta);
+  const el=document.getElementById('cv_'+cid);
+  if(el){el.textContent=ci.count;el.className='cnt-val'+(ci.count>0?' nz':'');}
+}
+function renameCustom(skey,cid,val){const ci=rooms[cur].customs[skey].find(x=>x.id===cid);if(ci)ci.name=val;}
+function delCustom(skey,cid){rooms[cur].customs[skey]=rooms[cur].customs[skey].filter(x=>x.id!==cid);renderContent();}
+function addCustomAndRender(skey){
+  rooms[cur].customs[skey].push({id:uid(),name:'',count:0});
+  renderContent();
+  setTimeout(()=>{const list=rooms[cur].customs[skey];const last=list[list.length-1];const inp=document.querySelector(`#crow_${last.id} .custom-name-input`);if(inp)inp.focus();},30);
+}
+function renameRoom(val){rooms[cur].name=val||('Szoba '+(cur+1));renderTabs();}
+function switchRoom(i){cur=i;renderTabs();renderContent();}
+function addRoom(){rooms.push(makeRoom('Szoba '+nextNum++));cur=rooms.length-1;renderTabs();renderContent();setTimeout(()=>{const n=document.getElementById('rname');if(n){n.focus();n.select();}},50);}
+function delRoom(e,i){e.stopPropagation();if(rooms.length===1)return;rooms.splice(i,1);if(cur>=rooms.length)cur=rooms.length-1;renderTabs();renderContent();}
+function resetRoom(){ALL_FIXED_IDS.forEach(id=>rooms[cur].counts[id]=0);SECTIONS.forEach(s=>{rooms[cur].customs[s.key]=[];});renderContent();}
+
+
+function sanitizePdf(str) {
+  if (!str) return '';
+  return str
+    .replace(/ő/g, 'o').replace(/Ő/g, 'O')
+    .replace(/ű/g, 'u').replace(/Ű/g, 'U')
+    .replace(/á/g, 'a').replace(/Á/g, 'A')
+    .replace(/é/g, 'e').replace(/É/g, 'E')
+    .replace(/í/g, 'i').replace(/Í/g, 'I')
+    .replace(/ó/g, 'o').replace(/Ó/g, 'O')
+    .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+    .replace(/ú/g, 'u').replace(/Ú/g, 'U')
+    .replace(/ü/g, 'u').replace(/Ü/g, 'U');
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+    // Ellenőrizzük hogy a script már betöltött-e (window objektumon)
+    if (src.includes('xlsx') && window.XLSX) { resolve(); return; }
+    if (src.includes('jspdf') && !src.includes('autotable') && window.jspdf) { resolve(); return; }
+    if (src.includes('autotable') && window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.prototype.autoTable) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => {
+      // Ha CDN nem elérhető, próbáljuk cache-ből
+      if ('caches' in window) {
+        caches.match(src).then(cached => {
+          if (cached) {
+            cached.text().then(code => {
+              const blob = new Blob([code], {type: 'application/javascript'});
+              const blobUrl = URL.createObjectURL(blob);
+              const s2 = document.createElement('script');
+              s2.src = blobUrl;
+              s2.onload = resolve;
+              s2.onerror = reject;
+              document.head.appendChild(s2);
+            });
+          } else {
+            reject(new Error('Nincs cache és nincs internet: ' + src));
+          }
+        });
+      } else {
+        reject(new Error('Offline és nincs cache támogatás'));
+      }
+    };
+    document.head.appendChild(s);
+  });
+}
+
+function exportXlsx(){
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(()=>{
+  const wb=XLSX.utils.book_new();
+  if(cur < rooms.length){
+    // Csak az aktuális szoba
+    const room=rooms[cur];
+    const wsData=[['Típus','Darabszám']];
+    SECTIONS.forEach(sec=>{
+      wsData.push([sec.title,'']);
+      sec.items.forEach(it=>wsData.push([it.name,room.counts[it.id]||0]));
+      room.customs[sec.key].forEach(ci=>wsData.push([ci.name||'Egyéb',ci.count]));
+    });
+    const ws=XLSX.utils.aoa_to_sheet(wsData);
+    ws['!cols']=[{wch:36},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws,room.name);
+    XLSX.writeFile(wb,room.name.toLowerCase().replace(/ /g,'_')+'.xlsx');
+  } else {
+    // Csak az összesítő
+    const sumData=[['Típus',...rooms.map(r=>r.name),'Összesen']];
+    SECTIONS.forEach(sec=>{
+      sumData.push([sec.title,...rooms.map(()=>''),'']);
+      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);sumData.push([it.name,...vals,vals.reduce((a,b)=>a+b,0)]);});
+      const allLabels=[];
+      rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
+      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});sumData.push([label,...vals,vals.reduce((a,b)=>a+b,0)]);});
+    });
+    const wsSum=XLSX.utils.aoa_to_sheet(sumData);
+    wsSum['!cols']=[{wch:36},...rooms.map(()=>({wch:12})),{wch:12}];
+    XLSX.utils.book_append_sheet(wb,wsSum,'Összesítő');
+    XLSX.writeFile(wb,'villix_osszesite.xlsx');
+  }
+  }).catch(()=>alert('Export hiba: nyisd meg az alkalmazást egyszer online módban, hogy a szükséges fájlok letöltődjenek.'));
+}
+
+function exportPdf(){
+  Promise.all([
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')
+  ]).then(()=>{
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const pageW=doc.internal.pageSize.getWidth();
+
+  if(cur < rooms.length){
+    // Csak az aktuális szoba
+    const room=rooms[cur];
+    doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
+    doc.text(sanitizePdf(room.name),14,18);doc.setTextColor(0,0,0);
+    let y=26;
+    SECTIONS.forEach(sec=>{
+      doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
+      doc.text(sanitizePdf(sec.title).toUpperCase(),14,y);y+=2;
+      const rows=[];
+      sec.items.forEach(it=>rows.push([sanitizePdf(it.name),String(room.counts[it.id]||0)]));
+      room.customs[sec.key].forEach(ci=>rows.push([sanitizePdf(ci.name||'Egyeb'),String(ci.count)]));
+      doc.autoTable({startY:y,head:[['Tipus','Db']],body:rows,styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},margin:{left:14,right:14},theme:'grid'});
+      y=doc.lastAutoTable.finalY+6;
+    });
+    doc.save(room.name.toLowerCase().replace(/ /g,'_')+'.pdf');
+  } else {
+    // Csak az összesítő
+    doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(43,71,97);
+    doc.text('Osszesito',14,18);doc.setTextColor(0,0,0);
+    let y=26;
+    SECTIONS.forEach(sec=>{
+      doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(100,100,100);
+      doc.text(sanitizePdf(sec.title).toUpperCase(),14,y);y+=2;
+      const allLabels=[];
+      rooms.forEach(r=>r.customs[sec.key].forEach(ci=>{const l=ci.name||'Egyéb';if(!allLabels.includes(l))allLabels.push(l);}));
+      const head=[['Tipus',...rooms.map(r=>sanitizePdf(r.name)),'Ossz.']];
+      const body=[];
+      sec.items.forEach(it=>{const vals=rooms.map(r=>r.counts[it.id]||0);body.push([sanitizePdf(it.name),...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      allLabels.forEach(label=>{const vals=rooms.map(r=>{const f=r.customs[sec.key].find(ci=>(ci.name||'Egyéb')===label);return f?f.count:0;});body.push([sanitizePdf(label),...vals.map(String),String(vals.reduce((a,b)=>a+b,0))]);});
+      const colW=(pageW-28)/(rooms.length+2);
+      doc.autoTable({startY:y,head,body,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[43,71,97],textColor:255,fontStyle:'bold'},columnStyles:{0:{cellWidth:colW*2},...Object.fromEntries(rooms.map((_,i)=>[[i+1],{halign:'center',cellWidth:colW}])),[rooms.length+1]:{halign:'center',cellWidth:colW,fontStyle:'bold'}},margin:{left:14,right:14},theme:'grid'});
+      y=doc.lastAutoTable.finalY+6;
+    });
+    doc.save('villix_osszesite.pdf');
+  }
+  }).catch(()=>alert('Export hiba: nyisd meg az alkalmazást egyszer online módban, hogy a szükséges fájlok letöltődjenek.'));
+}
+
+document.addEventListener('DOMContentLoaded', function() { renderTabs(); renderContent(); });
+</script>
+
+<button class="help-btn" onclick="document.getElementById('helpOverlay').classList.add('open')" title="Segítség">?</button>
+
+<div class="help-overlay" id="helpOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="help-modal">
+    <div class="help-header">
+      <h2>Kezelési útmutató</h2>
+      <button class="help-close" onclick="document.getElementById('helpOverlay').classList.remove('open')">×</button>
+    </div>
+    <div class="help-body">
+
+      <div class="help-section">
+        <h3>Szobák kezelése</h3>
+        <div class="help-row">
+          <div class="help-icon">🏠</div>
+          <div class="help-text">
+            <strong>Szoba kiválasztása</strong>
+            <span>A felső fülekre kattintva válthatsz a szobák között. Az aktív szoba kékkel van kiemelve.</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon">➕</div>
+          <div class="help-text">
+            <strong>Új szoba hozzáadása</strong>
+            <span>A „+ Szoba" gombra kattintva adhatsz hozzá új szobát. Az új szoba neve azonnal szerkeszthető.</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon">✏️</div>
+          <div class="help-text">
+            <strong>Szoba átnevezése</strong>
+            <span>A szoba nevére kattintva (a kártya tetején) közvetlenül átírhatod — pl. „Nappali", „Fürdőszoba", „Garázs".</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon red">×</div>
+          <div class="help-text">
+            <strong>Szoba törlése</strong>
+            <span>A fülön belüli kis × jellel törölheted az adott szobát. Ez az összes beírt adatot is törli.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Darabszámok megadása</h3>
+        <div class="help-row">
+          <div class="help-icon">＋ −</div>
+          <div class="help-text">
+            <strong>+ és − gombok</strong>
+            <span>Minden szerelvény mellett a + gomb növeli, a − gomb csökkenti a darabszámot 1-gyel. A szám kékre vált ha nem nulla.</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon gold">⚡</div>
+          <div class="help-text">
+            <strong>Egyéb szerelvény hozzáadása</strong>
+            <span>Minden kategória alján az „+ Egyéb hozzáadása" gombbal saját tételt vehetsz fel. Add meg a nevét, majd számolj rá ugyanúgy.</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon red">↺</div>
+          <div class="help-text">
+            <strong>Szoba törlése (nullázás)</strong>
+            <span>A „Törlés" gombbal az adott szoba összes darabszámát visszaállítod nullára. Az egyéni sorok is törlődnek.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Összesítő</h3>
+        <div class="help-row">
+          <div class="help-icon green">Σ</div>
+          <div class="help-text">
+            <strong>Összesítő nézet</strong>
+            <span>A „☰ Összesítő" fülre kattintva egyszerre látod az összes szoba adatát és az összesített darabszámokat.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <h3>Exportálás</h3>
+        <div class="help-row">
+          <div class="help-icon green">XLS</div>
+          <div class="help-text">
+            <strong>Excel export</strong>
+            <span>Az „↓ Excel" gombra kattintva letölt egy .xlsx fájlt, amelyben minden szobának külön munkalapja van, plusz egy összesítő lap.</span>
+          </div>
+        </div>
+        <div class="help-row">
+          <div class="help-icon red">PDF</div>
+          <div class="help-text">
+            <strong>PDF export</strong>
+            <span>Az „↓ PDF" gombra kattintva letölt egy nyomtatásra kész PDF-et, amelyben minden szoba és az összesítő külön oldalon szerepel.</span>
+          </div>
+        </div>
+        <div class="help-tip"><strong>Tipp:</strong> Az export gombok mind a szoba nézetben, mind az összesítőben elérhetők. Az összesítőből exportálva az összes szoba egyszerre kerül a fájlba.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
