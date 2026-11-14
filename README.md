@@ -52,6 +52,20 @@ Ezután az alkalmazás úgy nyílik meg mint egy rendes app – teljes képerny�
 | `manifest.json` | PWA konfiguráció |
 | `sw.js` | Offline működés (Service Worker) |
 | `icon.png` | App ikon |
+| `reflex.html` | Reflexteszt profilokkal és Top 10 ranglistával |
+
+---
+
+## Reflexteszt (`reflex.html`)
+
+Koppints a körre az indításhoz, várd meg amíg **pirosról zöldre** vált, majd koppints rá minél gyorsabban. Az időt századmásodpercben írja ki (pl. `0,27 s`). Ha zöld előtt koppintasz, „Túl korán!” – az nem számít.
+
+- **Profilok:** jobb felső gomb – új profil, váltás, átnevezés, törlés
+- **Statisztika:** legjobb idő, utolsó 5 átlaga, próbálkozások száma
+- **Top 10:** „Mindenki” (összes profil) vagy „Saját” nézet
+- Az eredmények az eszközön tárolódnak (localStorage), offline is működik
+
+Elérhető: `https://FELHASZNÁLÓNÉV.github.io/villix-app/reflex.html`
 
 ---
 

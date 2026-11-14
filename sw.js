@@ -1,6 +1,7 @@
-const CACHE = 'villix-v2';
+const CACHE = 'villix-v3';
 const FILES = [
   './elektromos_szerelvenyek.html',
+  './reflex.html',
   './manifest.json',
   './icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -14,9 +15,9 @@ self.addEventListener('install', e => {
     caches.open(CACHE).then(c => {
       // Az app fájlokat mindenképp cacheljük
       // A CDN fájloknál ha hiba van, csak figyelmeztetünk, nem bukunk el
-      return c.addAll(['./elektromos_szerelvenyek.html', './manifest.json']).then(() => {
+      return c.addAll(['./elektromos_szerelvenyek.html', './reflex.html', './manifest.json']).then(() => {
         return Promise.allSettled(
-          FILES.slice(2).map(url =>
+          FILES.slice(3).map(url =>
             fetch(url).then(res => c.put(url, res)).catch(() => {})
           )
         );
